@@ -2,68 +2,80 @@
 <html lang="en">
 
 <head>
-    <!-- SEO -->
-    <meta name="author" content="ZONEVICE">
-    <meta name="description" content="ZONEVICE web site.">
-    <meta name="keywords" content="ZONEVICE, VICE, ZONEVICE, art, coding">
-    <title>ZONEVICE</title>
-    <meta property="og:title" content="ZONEVICE" />
-    <meta property="og:url" content="https://zonevice.com/" />
-    <meta property="og:image" content="/public/img/zv_lg_v2.png" />
-    <meta property="twitter:site" content="@_ZONEVICE">
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <meta name="theme-color" content="#bd0058" />
-    <link rel="shortcut icon" type="image/png" href="/public/img/zv_lg_v2.png">
+  <!-- SEO -->
+  <meta name="author" content="ZONEVICE">
+  <meta name="description" content="ZONEVICE web site.">
+  <meta name="keywords" content="ZONEVICE, VICE, ZONEVICE, art, coding">
+  <title>ZONEVICE</title>
+  <meta property="og:title" content="ZONEVICE" />
+  <meta property="og:url" content="https://zonevice.com/" />
+  <meta property="og:image" content="/public/img/zv_lg_v2.png" />
+  <meta property="twitter:site" content="@_ZONEVICE">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="theme-color" content="#bd0058" />
+  <link rel="shortcut icon" type="image/png" href="/public/img/zv_lg_v2.png">
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
-        crossorigin="anonymous"></script>
-
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"
+    integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q"
+    crossorigin="anonymous"></script>
 </head>
 
 <div id="div_style">
-    <link rel="stylesheet" href="/public/css/style.css">
+  <link rel="stylesheet" href="/public/css/style.css">
 </div>
 
 <body>
   <div class="animated-background"></div>
   <div class="container-fluid d-flex justify-content-center align-items-center vh-100">
     <div class="text-center px-3">
-      <img src="/public/img/zv_lg_v2.svg" alt="ZONEVICE Logo" class="img-fluid mb-4" style="max-width: 1400px; width: 300px;">
+      <img src="/public/img/zv_lg_v2.svg" alt="ZONEVICE Logo" class="img-fluid mb-4"
+        style="max-width: 1400px; width: 300px;">
       <div class="display-1 fw-bold text-white mb-3 h1">ZONEVICE</div>
       <div class="display-10 text-light mb-2 h5">Release</div>
-      <p class="text-white-50">March - April 2026</p>
+      <p class="text-white-50">May - June 2026</p>
     </div>
   </div>
 
   <style>
-    body, html {
+    body,
+    html {
       height: 100%;
       margin: 0;
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
       overflow: hidden;
     }
 
+    /*
+     * The background starts transparent so JS can inject the chosen color
+     * as a CSS variable before the animation begins.
+     * animation-fill-mode: forwards keeps the final frame frozen (no loop = no CPU drain).
+     */
     .animated-background {
       position: fixed;
-      top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(270deg, #b22222, #8b0000, #c71585, #ff4500);
-      background-size: 800% 800%;
-      animation: gradientShift 15s ease infinite;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--bg-start);
+      animation: gradientSettle 3s ease forwards;
       z-index: -2;
     }
 
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    @keyframes gradientSettle {
+      0% {
+        background: var(--bg-start);
+      }
+
+      100% {
+        background: var(--bg-end);
+      }
     }
 
-    /* Morphing blobs overlay */
+    /* Morphing blobs overlay — plays once, then freezes */
     .animated-background::before {
       content: "";
       position: absolute;
@@ -71,26 +83,29 @@
       left: -10%;
       width: 130vw;
       height: 130vh;
-      background: radial-gradient(circle at 30% 30%, rgba(255, 99, 71, 0.6), transparent 60%),
-                  radial-gradient(circle at 70% 70%, rgba(178, 34, 34, 0.5), transparent 60%),
-                  radial-gradient(circle at 50% 50%, rgba(255, 20, 147, 0.4), transparent 60%);
+      background:
+        radial-gradient(circle at 30% 30%, var(--blob-a), transparent 60%),
+        radial-gradient(circle at 70% 70%, var(--blob-b), transparent 60%),
+        radial-gradient(circle at 50% 50%, var(--blob-c), transparent 60%);
       filter: blur(100px);
-      animation: blobMovement 20s ease-in-out infinite alternate;
+      animation: blobSettle 4s ease-in-out forwards;
       z-index: -1;
     }
 
-    @keyframes blobMovement {
+    @keyframes blobSettle {
       0% {
         transform: scale(1) translate(0, 0);
         opacity: 0.9;
       }
-      50% {
+
+      60% {
         transform: scale(1.3) translate(20px, 30px);
         opacity: 1;
       }
+
       100% {
-        transform: scale(1) translate(0, 0);
-        opacity: 0.9;
+        transform: scale(1.1) translate(10px, 15px);
+        opacity: 0.95;
       }
     }
 
@@ -99,21 +114,92 @@
       z-index: 1;
     }
 
-    .h1, .h5, p {
+    .h1,
+    .h5,
+    p {
       animation: fadeIn 1.2s ease forwards;
       opacity: 0;
     }
-    .h1 { animation-delay: 0.4s; }
-    .h5 { animation-delay: 0.8s; }
-    p { animation-delay: 1.2s; }
+
+    .h1 {
+      animation-delay: 0.4s;
+    }
+
+    .h5 {
+      animation-delay: 0.8s;
+    }
+
+    p {
+      animation-delay: 1.2s;
+    }
 
     @keyframes fadeIn {
-      to { opacity: 1; }
+      to {
+        opacity: 1;
+      }
     }
   </style>
+
   <script>
+    /*
+     * Color palette — each theme defines:
+     *   bgStart : starting gradient (wide, vivid)
+     *   bgEnd   : final solid-ish color the animation settles on
+     *   blobs   : three radial accent colors layered on top
+     */
+    var THEMES = {
+      red: {
+        bgStart: "linear-gradient(270deg, #b22222, #8b0000, #c71585, #ff4500)",
+        bgEnd: "linear-gradient(135deg, #8b0000, #a00000)",
+        blobs: ["rgba(255,99,71,0.6)", "rgba(178,34,34,0.5)", "rgba(255,20,147,0.4)"]
+      },
+      pink: {
+        bgStart: "linear-gradient(270deg, #ff69b4, #c71585, #ff1493, #db7093)",
+        bgEnd: "linear-gradient(135deg, #c71585, #a0006e)",
+        blobs: ["rgba(255,105,180,0.6)", "rgba(199,21,133,0.5)", "rgba(255,20,147,0.4)"]
+      },
+      blue: {
+        bgStart: "linear-gradient(270deg, #1e3a8a, #0f2057, #1d4ed8, #3b82f6)",
+        bgEnd: "linear-gradient(135deg, #0f2057, #0a1540)",
+        blobs: ["rgba(59,130,246,0.6)", "rgba(30,58,138,0.5)", "rgba(96,165,250,0.4)"]
+      },
+      yellow: {
+        bgStart: "linear-gradient(270deg, #ca8a04, #92400e, #d97706, #fbbf24)",
+        bgEnd: "linear-gradient(135deg, #92400e, #6b2d00)",
+        blobs: ["rgba(251,191,36,0.6)", "rgba(202,138,4,0.5)", "rgba(245,158,11,0.4)"]
+      },
+      black: {
+        bgStart: "linear-gradient(270deg, #111111, #000000, #222222, #0a0a0a)",
+        bgEnd: "linear-gradient(135deg, #0d0d0d, #000000)",
+        blobs: ["rgba(80,80,80,0.4)", "rgba(40,40,40,0.4)", "rgba(60,60,60,0.3)"]
+      },
+      gray: {
+        bgStart: "linear-gradient(270deg, #374151, #1f2937, #4b5563, #6b7280)",
+        bgEnd: "linear-gradient(135deg, #1f2937, #111827)",
+        blobs: ["rgba(107,114,128,0.6)", "rgba(55,65,81,0.5)", "rgba(156,163,175,0.4)"]
+      },
+      green: {
+        bgStart: "linear-gradient(270deg, #14532d, #052e16, #15803d, #16a34a)",
+        bgEnd: "linear-gradient(135deg, #052e16, #021a0d)",
+        blobs: ["rgba(22,163,74,0.6)", "rgba(20,83,45,0.5)", "rgba(74,222,128,0.4)"]
+      }
+    };
+
+    // Pick a random theme on every page load
+    var themeNames = Object.keys(THEMES);
+    var chosen = themeNames[Math.floor(Math.random() * themeNames.length)];
+    var theme = THEMES[chosen];
+
+    // Inject the chosen values as CSS variables on the root element
+    var root = document.documentElement;
+    root.style.setProperty("--bg-start", theme.bgStart);
+    root.style.setProperty("--bg-end", theme.bgEnd);
+    root.style.setProperty("--blob-a", theme.blobs[0]);
+    root.style.setProperty("--blob-b", theme.blobs[1]);
+    root.style.setProperty("--blob-c", theme.blobs[2]);
+
     var msg = "Fortune favors the brave";
-    console.log(msg)
+    console.log(msg);
   </script>
 </body>
 
