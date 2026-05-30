@@ -50,9 +50,13 @@
     }
 
     /*
-     * The background starts transparent so JS can inject the chosen color
-     * as a CSS variable before the animation begins.
-     * animation-fill-mode: forwards keeps the final frame frozen (no loop = no CPU drain).
+     * The background opens on the chosen color in a darker, low-contrast tone
+     * and slowly brightens to a lighter version of the same hue, then stops.
+     *
+     * CSS can't interpolate between two gradients, so we crossfade: the base
+     * layer holds the dark start color and a ::before layer holds the light
+     * end color, fading its opacity 0 -> 1 for a smooth transition.
+     * animation-fill-mode: forwards freezes the final frame (no loop = no CPU drain).
      */
     .animated-background {
       position: fixed;
@@ -61,51 +65,25 @@
       right: 0;
       bottom: 0;
       background: var(--bg-start);
-      animation: gradientSettle 3s ease forwards;
       z-index: -2;
     }
 
-    @keyframes gradientSettle {
-      0% {
-        background: var(--bg-start);
-      }
-
-      100% {
-        background: var(--bg-end);
-      }
-    }
-
-    /* Morphing blobs overlay — plays once, then freezes */
     .animated-background::before {
       content: "";
       position: absolute;
-      top: -20%;
-      left: -10%;
-      width: 130vw;
-      height: 130vh;
-      background:
-        radial-gradient(circle at 30% 30%, var(--blob-a), transparent 60%),
-        radial-gradient(circle at 70% 70%, var(--blob-b), transparent 60%),
-        radial-gradient(circle at 50% 50%, var(--blob-c), transparent 60%);
-      filter: blur(100px);
-      animation: blobSettle 4s ease-in-out forwards;
-      z-index: -1;
+      inset: 0;
+      background: var(--bg-end);
+      opacity: 0;
+      animation: brighten 5s ease-in-out forwards;
     }
 
-    @keyframes blobSettle {
-      0% {
-        transform: scale(1) translate(0, 0);
-        opacity: 0.9;
+    @keyframes brighten {
+      from {
+        opacity: 0;
       }
 
-      60% {
-        transform: scale(1.3) translate(20px, 30px);
+      to {
         opacity: 1;
-      }
-
-      100% {
-        transform: scale(1.1) translate(10px, 15px);
-        opacity: 0.95;
       }
     }
 
@@ -143,45 +121,37 @@
   <script>
     /*
      * Color palette — each theme defines:
-     *   bgStart : starting gradient (wide, vivid)
-     *   bgEnd   : final solid-ish color the animation settles on
-     *   blobs   : three radial accent colors layered on top
+     *   bgStart : darker, low-contrast tone the animation opens on
+     *   bgEnd   : lighter version of the same hue the animation settles on
      */
     var THEMES = {
       red: {
-        bgStart: "linear-gradient(270deg, #b22222, #8b0000, #c71585, #ff4500)",
-        bgEnd: "linear-gradient(135deg, #8b0000, #a00000)",
-        blobs: ["rgba(255,99,71,0.6)", "rgba(178,34,34,0.5)", "rgba(255,20,147,0.4)"]
+        bgStart: "linear-gradient(135deg, #4a0000, #6b0000)",
+        bgEnd: "linear-gradient(135deg, #b22222, #e3342f)"
       },
       pink: {
-        bgStart: "linear-gradient(270deg, #ff69b4, #c71585, #ff1493, #db7093)",
-        bgEnd: "linear-gradient(135deg, #c71585, #a0006e)",
-        blobs: ["rgba(255,105,180,0.6)", "rgba(199,21,133,0.5)", "rgba(255,20,147,0.4)"]
+        bgStart: "linear-gradient(135deg, #5c0036, #800050)",
+        bgEnd: "linear-gradient(135deg, #c71585, #ff5cb8)"
       },
       blue: {
-        bgStart: "linear-gradient(270deg, #1e3a8a, #0f2057, #1d4ed8, #3b82f6)",
-        bgEnd: "linear-gradient(135deg, #0f2057, #0a1540)",
-        blobs: ["rgba(59,130,246,0.6)", "rgba(30,58,138,0.5)", "rgba(96,165,250,0.4)"]
+        bgStart: "linear-gradient(135deg, #0a1540, #122a6b)",
+        bgEnd: "linear-gradient(135deg, #2563eb, #60a5fa)"
       },
       yellow: {
-        bgStart: "linear-gradient(270deg, #ca8a04, #92400e, #d97706, #fbbf24)",
-        bgEnd: "linear-gradient(135deg, #92400e, #6b2d00)",
-        blobs: ["rgba(251,191,36,0.6)", "rgba(202,138,4,0.5)", "rgba(245,158,11,0.4)"]
+        bgStart: "linear-gradient(135deg, #5c3b00, #875900)",
+        bgEnd: "linear-gradient(135deg, #d97706, #fbbf24)"
       },
       black: {
-        bgStart: "linear-gradient(270deg, #111111, #000000, #222222, #0a0a0a)",
-        bgEnd: "linear-gradient(135deg, #0d0d0d, #000000)",
-        blobs: ["rgba(80,80,80,0.4)", "rgba(40,40,40,0.4)", "rgba(60,60,60,0.3)"]
+        bgStart: "linear-gradient(135deg, #000000, #0a0a0a)",
+        bgEnd: "linear-gradient(135deg, #2b2b2b, #4a4a4a)"
       },
       gray: {
-        bgStart: "linear-gradient(270deg, #374151, #1f2937, #4b5563, #6b7280)",
-        bgEnd: "linear-gradient(135deg, #1f2937, #111827)",
-        blobs: ["rgba(107,114,128,0.6)", "rgba(55,65,81,0.5)", "rgba(156,163,175,0.4)"]
+        bgStart: "linear-gradient(135deg, #111827, #1f2937)",
+        bgEnd: "linear-gradient(135deg, #4b5563, #9ca3af)"
       },
       green: {
-        bgStart: "linear-gradient(270deg, #14532d, #052e16, #15803d, #16a34a)",
-        bgEnd: "linear-gradient(135deg, #052e16, #021a0d)",
-        blobs: ["rgba(22,163,74,0.6)", "rgba(20,83,45,0.5)", "rgba(74,222,128,0.4)"]
+        bgStart: "linear-gradient(135deg, #021a0d, #064023)",
+        bgEnd: "linear-gradient(135deg, #15803d, #4ade80)"
       }
     };
 
@@ -194,9 +164,6 @@
     var root = document.documentElement;
     root.style.setProperty("--bg-start", theme.bgStart);
     root.style.setProperty("--bg-end", theme.bgEnd);
-    root.style.setProperty("--blob-a", theme.blobs[0]);
-    root.style.setProperty("--blob-b", theme.blobs[1]);
-    root.style.setProperty("--blob-c", theme.blobs[2]);
 
     var msg = "Fortune favors the brave";
     console.log(msg);
