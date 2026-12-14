@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <!--
+    Privacy: the only thing loaded from outside this site is Bootstrap's CSS (pinned
+    version + SRI hash). Scripts may only come from this site (md5.js), and
+    connect-src 'none' blocks every network request from JavaScript (fetch, XHR,
+    WebSocket, beacons), so the typed text cannot be sent anywhere.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- SEO -->
+  <meta name="author" content="ZONEVICE">
+  <meta name="description" content="ZONEVICE - Crypto. Rot13, Rot47, MD5 y SHA-256 en tu navegador, sin enviar ni guardar nada.">
+  <title>ZONEVICE - Crypto</title>
+  <meta property="og:title" content="ZONEVICE - Crypto" />
+  <meta property="og:url" content="https://zonevice.com/crypto/" />
+  <meta property="og:image" content="/public/img/zv_lg_v2.png" />
+  <meta property="twitter:site" content="@_ZONEVICE">
+  <meta name="theme-color" content="#bd0058" />
+  <link rel="icon" type="image/png" href="/public/img/zv_lg_v2.png">
+
+  <script>
+    // Light or dark theme follows the operating system setting. Nothing is stored.
+    (function () {
+      var dark = window.matchMedia('(prefers-color-scheme: dark)');
+      function apply() {
+        document.documentElement.setAttribute('data-bs-theme', dark.matches ? 'dark' : 'light');
+      }
+      apply();
+      dark.addEventListener('change', apply);
+    })();
+  </script>
+
+  <!-- Bootstrap (CSS only: nothing on this page needs Bootstrap's JavaScript) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
+
+  <style>
+    /*
+     * Control size. The menu, Limpiar, Copiar and the swap button (class .ui-scalable)
+     * are drawn at --ui-scale, which is:
+     *   --ui-base-scale  larger on phones and touch screens (media query below)
+     *   --ui-user-scale  set by the "Tamaño de controles" slider (1 = 100 %)
+     */
+    :root {
+      --ui-base-scale: 1;
+      --ui-user-scale: 1;
+      --ui-scale: calc(var(--ui-base-scale) * var(--ui-user-scale));
+    }
+
+    /*
+     * Phones (Bootstrap's xs width) and any touch-first screen: easier to tap.
+     * 1.5 makes Limpiar/Copiar ~46px tall, above the usual 44px minimum touch target.
+     */
+    @media (max-width: 575.98px), (pointer: coarse) {
+      :root {
+        --ui-base-scale: 1.5;
+      }
+
+      /* A bigger thumb for the size slider itself (it does not scale with its own value). */
+      .form-range::-webkit-slider-thumb {
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-top: -.5rem;
+      }
+
+      .form-range::-moz-range-thumb {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+
+    /* zoom scales the whole control: text, padding, border, icons and the menu arrow. */
+    .ui-scalable {
+      zoom: var(--ui-scale);
+    }
+
+    textarea.form-control {
+      resize: vertical;
+    }
+
+    /* The swap arrows point left/right beside the boxes, and up/down when the boxes stack. */
+    @media (max-width: 991.98px) {
+      #swap svg {
+        transform: rotate(90deg);
+      }
+    }
+
+    #ui-scale-value {
+      min-width: 4ch; /* "75%" and "200%" take the same room, so the slider does not jump */
+    }
+
+    @media (min-width: 768px) {
+      #ui-scale {
+        width: 10rem;
+      }
+    }
+
+    /*
+     * Line the button up with the middle of the boxes rather than of the whole column:
+     * pad it by the height of the label row (a small button at --ui-scale + its 0.5rem margin).
+     */
+    @media (min-width: 992px) {
+      .swap-col {
+        padding-top: calc(1.95rem * var(--ui-scale) + .5rem);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container py-4">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Crypto</li>
+      </ol>
+    </nav>
+
+    <h1 class="h3">Cifrados y hashes</h1>
+    <p class="text-body-secondary">
+      Todo se calcula en tu navegador: el texto no se envía a ningún servidor y no se guarda nada
+      (ni cookies ni almacenamiento local).
+    </p>
+
+    <noscript>
+      <div class="alert alert-warning">Esta página necesita JavaScript.</div>
+    </noscript>
+
+    <!-- Phone order: menu, its help, size slider. From md up: menu and slider on one line, help below. -->
+    <div class="row g-2 align-items-center mb-3">
+      <div class="col-auto">
+        <label for="algorithm" class="col-form-label fw-semibold">Algoritmo</label>
+      </div>
+      <div class="col col-sm-auto">
+        <select id="algorithm" class="form-select ui-scalable" autocomplete="off"></select>
+      </div>
+      <div class="col-12 order-md-last">
+        <p id="algorithm-help" class="form-text m-0"></p>
+      </div>
+      <div class="col-12 col-md-auto ms-md-auto d-flex align-items-center gap-2">
+        <label for="ui-scale" class="text-nowrap small">Tamaño de controles</label>
+        <input type="range" id="ui-scale" class="form-range flex-grow-1 flex-md-grow-0" min="75" max="200" step="25"
+          value="100" autocomplete="off">
+        <output id="ui-scale-value" for="ui-scale" class="small text-end font-monospace">100%</output>
+      </div>
+    </div>
+
+    <div id="error" class="alert alert-danger d-none" role="alert"></div>
+
+    <div class="row g-3">
+      <div class="col-lg">
+        <div class="d-flex justify-content-between align-items-end mb-2">
+          <label id="input-label" for="input" class="form-label fw-semibold mb-0">Texto plano</label>
+          <button id="clear" type="button" class="btn btn-sm btn-outline-secondary ui-scalable">Limpiar</button>
+        </div>
+        <textarea id="input" class="form-control font-monospace" rows="12" autocomplete="off" spellcheck="false"
+          autocorrect="off" autocapitalize="off" autofocus></textarea>
+      </div>
+
+      <div class="col-lg-auto swap-col d-flex align-items-center justify-content-center">
+        <button id="swap" type="button" class="btn btn-outline-primary rounded-circle p-2 lh-1 ui-scalable" title="Intercambiar"
+          aria-label="Intercambiar entrada y salida">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8h15m-4-4 4 4-4 4" />
+            <path d="M20 16H5m4-4-4 4 4 4" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="col-lg">
+        <div class="d-flex justify-content-between align-items-end mb-2">
+          <label id="output-label" for="output" class="form-label fw-semibold mb-0">Rot13</label>
+          <button id="copy" type="button" class="btn btn-sm btn-outline-secondary ui-scalable">Copiar</button>
+        </div>
+        <textarea id="output" class="form-control font-monospace bg-body-tertiary" rows="12" readonly
+          autocomplete="off" spellcheck="false"></textarea>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    'use strict';
+
+    // -------------------------------------------------------------------------
+    // Algorithms
+    //
+    // Each entry has:
+    //   name    label shown in the menu and above the boxes
+    //   group   menu section, a key of GROUPS
+    //   help    one line shown under the menu
+    //   encode  plain text -> result (may return a Promise)
+    //   decode  result -> plain text. Leave it out for one-way algorithms
+    //           (hashes): the swap button is then disabled.
+    //
+    // To add an algorithm, add an entry here: the menu is built from this list.
+    // -------------------------------------------------------------------------
+    const GROUPS = {
+      cipher: 'Cifrados (dos sentidos)',
+      hash: 'Hashes (un solo sentido)',
+    };
+
+    const ALGORITHMS = {
+      rot13: {
+        name: 'Rot13',
+        group: 'cipher',
+        help: 'Rota 13 posiciones las letras A–Z (sin acentos ni ñ). Aplicarlo dos veces devuelve el texto original.',
+        encode: rot13,
+        decode: rot13,
+      },
+      rot47: {
+        name: 'Rot47',
+        group: 'cipher',
+        help: 'Rota 47 posiciones los caracteres ASCII visibles, de ! a ~ (letras, números y símbolos). Aplicarlo dos veces devuelve el texto original.',
+        encode: rot47,
+        decode: rot47,
+      },
+      md5: {
+        name: 'MD5',
+        group: 'hash',
+        help: 'Hash de 128 bits en hexadecimal, sobre el texto en UTF-8. No se puede revertir. Ya no es seguro: sirve para comparar o identificar textos, no para contraseñas.',
+        encode: async (text) => (await loadMd5())(text),
+      },
+      sha256: {
+        name: 'SHA-256',
+        group: 'hash',
+        help: 'Hash de 256 bits en hexadecimal, sobre el texto en UTF-8. No se puede revertir.',
+        encode: sha256,
+      },
+    };
+
+    function rot13(text) {
+      return text.replace(/[A-Za-z]/g, (ch) => {
+        const base = ch <= 'Z' ? 65 : 97; // 'A' or 'a'
+        return String.fromCharCode(((ch.charCodeAt(0) - base + 13) % 26) + base);
+      });
+    }
+
+    function rot47(text) {
+      // The 94 visible ASCII characters, from '!' (33) to '~' (126).
+      return text.replace(/[!-~]/g, (ch) => String.fromCharCode(33 + ((ch.charCodeAt(0) - 33 + 47) % 94)));
+    }
+
+    async function sha256(text) {
+      // Browsers only offer crypto.subtle on HTTPS pages and on localhost.
+      if (!window.crypto || !crypto.subtle) {
+        throw new Error('SHA-256 necesita que la página se abra por HTTPS o desde localhost: aquí el navegador no ofrece crypto.subtle.');
+      }
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // The browser has no MD5, so it lives in md5.js, which is only downloaded
+    // the first time MD5 is actually needed.
+    let md5Loading = null;
+    function loadMd5() {
+      if (!md5Loading) {
+        md5Loading = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'md5.js';
+          script.onload = () => {
+            if (typeof window.md5 === 'function') resolve(window.md5);
+            else reject(new Error('md5.js se cargó pero no definió md5().'));
+          };
+          script.onerror = () => {
+            md5Loading = null; // let the next keystroke try again
+            script.remove();
+            reject(new Error('No se pudo cargar md5.js.'));
+          };
+          document.head.append(script);
+        });
+      }
+      return md5Loading;
+    }
+
+    // -------------------------------------------------------------------------
+    // Page
+    // -------------------------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      algorithm: $('algorithm'),
+      help: $('algorithm-help'),
+      input: $('input'),
+      inputLabel: $('input-label'),
+      output: $('output'),
+      outputLabel: $('output-label'),
+      swap: $('swap'),
+      copy: $('copy'),
+      clear: $('clear'),
+      error: $('error'),
+      scale: $('ui-scale'),
+      scaleValue: $('ui-scale-value'),
+    };
+
+    const PLAIN_TEXT = 'Texto plano';
+    let reversed = false; // false: plain text -> algorithm; true: algorithm -> plain text
+    let lastRun = 0;      // async results that come back after a newer run are dropped
+    let copyTimer = 0;
+
+    function selected() {
+      return ALGORITHMS[ui.algorithm.value];
+    }
+
+    function showError(message) {
+      ui.error.textContent = message;
+      ui.error.classList.toggle('d-none', !message);
+    }
+
+    function render() {
+      const algorithm = selected();
+      ui.inputLabel.textContent = reversed ? algorithm.name : PLAIN_TEXT;
+      ui.outputLabel.textContent = reversed ? PLAIN_TEXT : algorithm.name;
+      ui.help.textContent = algorithm.help;
+      ui.swap.disabled = !algorithm.decode;
+      ui.swap.title = algorithm.decode ? 'Intercambiar' : 'Los hashes no se pueden revertir';
+    }
+
+    async function convert() {
+      const run = ++lastRun;
+      const algorithm = selected();
+      const text = ui.input.value;
+      if (text === '') {
+        ui.output.value = '';
+        showError('');
+        return;
+      }
+      try {
+        const result = await (reversed ? algorithm.decode : algorithm.encode)(text);
+        if (run !== lastRun) return;
+        ui.output.value = result;
+        showError('');
+      } catch (err) {
+        if (run !== lastRun) return;
+        ui.output.value = '';
+        showError(err.message);
+      }
+    }
+
+    for (const [group, label] of Object.entries(GROUPS)) {
+      const optgroup = document.createElement('optgroup');
+      optgroup.label = label;
+      for (const [id, algorithm] of Object.entries(ALGORITHMS)) {
+        if (algorithm.group === group) optgroup.append(new Option(algorithm.name, id));
+      }
+      ui.algorithm.append(optgroup);
+    }
+
+    ui.algorithm.addEventListener('change', () => {
+      if (!selected().decode) reversed = false; // hashes only go one way
+      ui.output.value = '';
+      render();
+      convert();
+    });
+
+    ui.input.addEventListener('input', convert);
+
+    ui.swap.addEventListener('click', () => {
+      if (!selected().decode) return;
+      reversed = !reversed;
+      ui.input.value = ui.output.value;
+      render();
+      convert();
+      ui.input.focus();
+    });
+
+    ui.clear.addEventListener('click', () => {
+      ui.input.value = '';
+      convert();
+      ui.input.focus();
+    });
+
+    ui.copy.addEventListener('click', async () => {
+      const text = ui.output.value;
+      if (!text) return;
+      let copied;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        // No Clipboard API (plain http) or no permission: copy the selection instead.
+        ui.output.select();
+        copied = document.execCommand('copy');
+      }
+      ui.copy.textContent = copied ? 'Copiado' : 'No se pudo copiar';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(() => { ui.copy.textContent = 'Copiar'; }, 1500);
+    });
+
+    // "Tamaño de controles" slider. Multiplies the base size set in the CSS (which is
+    // already larger on phones). Not stored: every visit starts at 100 %.
+    function applyScale() {
+      const percent = Number(ui.scale.value);
+      document.documentElement.style.setProperty('--ui-user-scale', percent / 100);
+      ui.scaleValue.textContent = `${percent}%`;
+    }
+
+    ui.scale.addEventListener('input', applyScale);
+
+    applyScale();
+    render();
+    convert();
+  </script>
+</body>
+
+</html>
